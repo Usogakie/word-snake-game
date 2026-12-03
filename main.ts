@@ -3,14 +3,16 @@
 // Node 22 standard library only. No network. Runs in under 10 seconds.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(outDir, { recursive: true });
 
-const gameSrc = join(process.cwd(), 'game');
-const shotsSrc = join(process.cwd(), 'screenshots');
+const botDir = process.env.MAKEFUN_BOT_DIR ?? fileURLToPath(new URL('.', import.meta.url));
+const gameSrc = join(botDir, 'game');
+const shotsSrc = join(botDir, 'screenshots');
 
 if (!existsSync(gameSrc)) throw new Error('game/ directory not found in the repository');
 if (!existsSync(shotsSrc)) throw new Error('screenshots/ directory not found in the repository');
