@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Serpent — spell words with a snake</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- ============ START SCREEN ============ -->
+  <section id="screen-start" class="screen">
+    <h1 class="title">🐍 Word Serpent</h1>
+    <p class="tagline">A snake that spells words. Slither, spell, score!</p>
+
+    <div class="howto">
+      <h2>How to Play</h2>
+      <ol>
+        <li><strong>Move the snake</strong> with Arrow keys / WASD, or click a cell next to its head.</li>
+        <li>Every cell the snake enters <strong>adds its letter</strong> to your word — the snake's trail <em>is</em> the word.</li>
+        <li>Press <strong>Enter / Space</strong> (or the Submit button) to bank a word of <strong>3+ letters</strong>.</li>
+        <li>A real word scores points, refills the trail with fresh letters and grows your <strong>combo</strong> (+3 seconds!).</li>
+        <li>A fake word just wiggles — combo resets. <strong>Backspace</strong> undoes the last letter, <strong>Esc</strong> clears the word.</li>
+        <li><strong>Tip:</strong> Esc also repositions your snake — wander to a juicy starting letter, press Esc, then spell from there.</li>
+        <li>Bumping into your own body or a wall is a harmless bump, not death.</li>
+        <li>You have <strong>120 seconds</strong>. Long, rare-letter words score big!</li>
+      </ol>
+      <p class="twist"><strong>The twist:</strong> you cannot pick letters freely — you must <em>slither</em> through them in order, so every word is a little snake-shaped puzzle.</p>
+      <p class="scoring">Letter values follow Scrabble: rare letters (Q, Z, X, J) are worth the most. Longer words and streaks multiply your score.</p>
+    </div>
+
+    <button id="btn-start" class="big-btn">▶ Start Playing</button>
+    <p class="hint">Best on keyboard, but mouse works too. Sound on for blips!</p>
+  </section>
+
+  <!-- ============ MAIN SCREEN ============ -->
+  <section id="screen-play" class="screen hidden">
+    <header class="hud">
+      <div class="hud-box"><span class="hud-label">Score</span><span id="hud-score" class="hud-value">0</span></div>
+      <div class="hud-box"><span class="hud-label">Time</span><span id="hud-time" class="hud-value">120</span></div>
+      <div class="hud-box"><span class="hud-label">Combo</span><span id="hud-combo" class="hud-value">×1</span></div>
+      <div class="hud-box"><span class="hud-label">Words</span><span id="hud-words" class="hud-value">0</span></div>
+    </header>
+
+    <div id="word-bar">
+      <span id="word-current" class="word-current">—</span>
+      <span id="word-points" class="word-points"></span>
+    </div>
+
+    <div id="grid" class="grid" role="grid" aria-label="Letter grid"></div>
+
+    <div class="controls">
+      <button id="btn-submit" class="btn">✓ Submit Word</button>
+      <button id="btn-undo" class="btn">⌫ Undo Letter</button>
+      <button id="btn-clear" class="btn">✕ Clear Word</button>
+      <button id="btn-sound" class="btn">🔊 Sound: On</button>
+    </div>
+
+    <p id="feedback" class="feedback" aria-live="polite">Slither onto letters to spell a word!</p>
+
+    <div class="found-panel">
+      <h3>Words found</h3>
+      <ul id="found-list" class="found-list"><li class="empty">None yet — go spell something!</li></ul>
+    </div>
+  </section>
+
+  <!-- ============ END SCREEN ============ -->
+  <section id="screen-end" class="screen hidden">
+    <h1 class="title">⏰ Time's Up!</h1>
+    <p class="tagline">The serpent rests. Here's how you did:</p>
+
+    <div class="results">
+      <div class="result-big"><span class="hud-label">Final Score</span><span id="end-score" class="hud-value big">0</span></div>
+      <dl class="result-grid">
+        <div><dt>Words found</dt><dd id="end-count">0</dd></div>
+        <div><dt>Longest word</dt><dd id="end-longest">—</dd></div>
+        <div><dt>Best word</dt><dd id="end-best">—</dd></div>
+        <div><dt>Best combo</dt><dd id="end-combo">×1</dd></div>
+        <div><dt>Accuracy</dt><dd id="end-accuracy">—</dd></div>
+        <div><dt>Letters spelled</dt><dd id="end-letters">0</dd></div>
+      </dl>
+    </div>
+
+    <div class="found-panel">
+      <h3>Your words</h3>
+      <ul id="end-list" class="found-list"></ul>
+    </div>
+
+    <button id="btn-again" class="big-btn">↻ Play Again</button>
+  </section>
+
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
