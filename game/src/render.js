@@ -4,7 +4,6 @@
 // Fonts stay big and high-contrast so a shrunken screenshot still reads.
 
 import { GRID_COLS, GRID_ROWS } from './grid.js';
-import { wordProgress } from './words.js';
 import { heartsLeft } from './score.js';
 import { activePowerLabels } from './powers.js';
 
@@ -79,13 +78,19 @@ function drawTile(ctx, tile, palette, time) {
   let fill = palette.tile;
   let edge = palette.tileEdge;
   let textColor = palette.text;
-  if (tile.kind === 'venom') {
-    fill = '#4c1d95';
-    edge = '#a78bfa';
-    textColor = '#ede9fe';
+  // The next letter glows lime so the snake's goal is unmistakable; venom is
+  // near-black with a red edge; gold is solid amber, unlike any other tile.
+  if (tile.kind === 'next') {
+    fill = '#a3e635';
+    edge = '#fde047';
+    textColor = '#1a2e05';
+  } else if (tile.kind === 'venom') {
+    fill = '#160a2e';
+    edge = '#f43f5e';
+    textColor = '#f5d0fe';
   } else if (tile.kind === 'golden') {
     fill = '#fbbf24';
-    edge = '#b45309';
+    edge = '#ffffff';
     textColor = '#451a03';
   } else if (tile.kind === 'power') {
     fill = tile.color || '#38bdf8';
@@ -95,8 +100,8 @@ function drawTile(ctx, tile, palette, time) {
   const pulse = tile.glow ? 2 + Math.sin(time / 180) * 2 : 0;
   if (tile.glow) {
     ctx.save();
-    ctx.shadowColor = tile.kind === 'golden' ? '#fde68a' : palette.glow;
-    ctx.shadowBlur = 14 + pulse * 2;
+    ctx.shadowColor = tile.kind === 'golden' ? '#fde68a' : tile.kind === 'next' ? '#fde047' : palette.glow;
+    ctx.shadowBlur = tile.kind === 'next' ? 22 + pulse * 3 : 14 + pulse * 2;
     ctx.fillStyle = fill;
     roundRect(ctx, px + 3, py + 3, CELL - 6, CELL - 6, 9);
     ctx.fill();
@@ -107,9 +112,19 @@ function drawTile(ctx, tile, palette, time) {
     ctx.fill();
   }
   ctx.strokeStyle = edge;
-  ctx.lineWidth = tile.kind === 'next' ? 3 : 2;
+  ctx.lineWidth = tile.kind === 'next' ? 4 : tile.kind === 'golden' ? 3 : 2;
   roundRect(ctx, px + 3, py + 3, CELL - 6, CELL - 6, 9);
   ctx.stroke();
+  // The next letter gets a pulsing gold halo on top of its glow.
+  if (tile.kind === 'next') {
+    ctx.save();
+    ctx.globalAlpha = 0.45 + 0.35 * Math.sin(time / 180);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3;
+    roundRect(ctx, px - 1, py - 1, CELL + 2, CELL + 2, 11);
+    ctx.stroke();
+    ctx.restore();
+  }
   ctx.fillStyle = textColor;
   ctx.font = 'bold 24px system-ui, sans-serif';
   ctx.textAlign = 'center';
@@ -117,17 +132,18 @@ function drawTile(ctx, tile, palette, time) {
   const labelShift = tile.kind === 'next' || tile.kind === 'decoy' ? 0 : -4;
   ctx.fillText(tile.letter, cx, cy + 1 + labelShift);
   if (tile.kind === 'venom') {
-    ctx.font = 'bold 10px system-ui, sans-serif';
-    ctx.fillStyle = '#ddd6fe';
-    ctx.fillText('VENOM', cx, py + CELL - 8);
+    // A big red ✕ under the letter: venom must be impossible to miss.
+    ctx.font = 'bold 19px system-ui, sans-serif';
+    ctx.fillStyle = '#fb7185';
+    ctx.fillText('✕', cx, py + CELL - 9);
   }
   if (tile.kind === 'golden') {
-    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.font = 'bold 13px system-ui, sans-serif';
     ctx.fillStyle = '#451a03';
     ctx.fillText('★ x2', cx, py + CELL - 8);
   }
   if (tile.kind === 'power') {
-    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.font = 'bold 12px system-ui, sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText(tile.powerName || 'POWER', cx, py + CELL - 8);
   }
@@ -195,53 +211,80 @@ function drawHud(ctx, state, palette) {
   ctx.fill();
   ctx.textBaseline = 'alphabetic';
 
-  // Target word + clue (left, biggest).
+  // Score (left): label above the big number, combo beneath it.
   ctx.textAlign = 'left';
+  ctx.fillStyle = '#fde047';
+  ctx.font = 'bold 18px system-ui, sans-serif';
+  ctx.fillText('SCORE', 28, 32);
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 30px system-ui, sans-serif';
-  const progress = wordProgress(state.target.word, state.eaten);
-  ctx.fillText(progress, 28, 44);
-  ctx.font = '16px system-ui, sans-serif';
-  ctx.fillStyle = '#fef9c3';
-  ctx.fillText(`Clue: ${state.target.clue}`, 28, 70);
-  const realmLabel = `${state.realm.name} · ${state.realm.theme} · Word ${state.wordsDone + 1}`;
-  ctx.fillStyle = '#e0e7ff';
-  ctx.font = 'bold 14px system-ui, sans-serif';
-  ctx.fillText(realmLabel, 28, 90);
-
-  // Score, combo, lives (right).
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 30px system-ui, sans-serif';
-  ctx.fillText(`${s.points}`, VIEW_W - 28, 44);
-  ctx.font = 'bold 16px system-ui, sans-serif';
+  ctx.font = 'bold 34px system-ui, sans-serif';
+  ctx.fillText(`${s.points}`, 28, 66);
+  ctx.font = 'bold 20px system-ui, sans-serif';
   ctx.fillStyle = s.combo > 1 ? '#fde047' : '#e5e7eb';
-  ctx.fillText(`COMBO x${s.combo}`, VIEW_W - 28, 68);
-  ctx.font = '22px system-ui, sans-serif';
-  ctx.fillStyle = '#f87171';
-  ctx.fillText(heartsLeft(s), VIEW_W - 28, 90);
+  ctx.fillText(`COMBO x${s.combo}`, 28, 90);
 
-  // Message banner under the HUD.
+  // Target word as big tiles, centred: green = eaten, outline = still to go.
+  const word = state.target.word;
+  const tile = 40;
+  const gap = 4;
+  const totalW = word.length * tile + (word.length - 1) * gap;
+  let tx = (VIEW_W - totalW) / 2;
+  const ty = 12;
+  for (let i = 0; i < word.length; i++) {
+    const done = i < state.eaten;
+    ctx.fillStyle = done ? '#4ade80' : 'rgba(255,255,255,0.10)';
+    roundRect(ctx, tx, ty, tile, tile, 8);
+    ctx.fill();
+    ctx.strokeStyle = done ? '#bbf7d0' : '#ffffff';
+    ctx.lineWidth = 2;
+    roundRect(ctx, tx, ty, tile, tile, 8);
+    ctx.stroke();
+    ctx.fillStyle = done ? '#052e16' : '#ffffff';
+    ctx.font = 'bold 28px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(word[i], tx + tile / 2, ty + tile / 2 + 1);
+    tx += tile + gap;
+  }
+  ctx.textBaseline = 'alphabetic';
+
+  // Clue: one big line under the word tiles.
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 20px system-ui, sans-serif';
+  ctx.fillStyle = '#fef9c3';
+  ctx.fillText(state.target.clue, VIEW_W / 2, 80);
+
+  // Lives (right): three big hearts, word count + realm beneath.
+  ctx.textAlign = 'right';
+  ctx.font = '30px system-ui, sans-serif';
+  ctx.fillStyle = '#f87171';
+  ctx.fillText(heartsLeft(s), VIEW_W - 28, 46);
+  ctx.font = 'bold 20px system-ui, sans-serif';
+  ctx.fillStyle = '#e0e7ff';
+  ctx.fillText(`WORD ${state.wordsDone + 1} · ${state.realm.name.toUpperCase()}`, VIEW_W - 28, 84);
+
+  // One feedback message at a time, big and centred on the board.
   if (state.message && state.now < state.message.until) {
     const m = state.message;
     ctx.textAlign = 'center';
-    ctx.font = 'bold 26px system-ui, sans-serif';
-    const w = ctx.measureText(m.text).width + 36;
+    ctx.font = 'bold 30px system-ui, sans-serif';
+    const w = ctx.measureText(m.text).width + 44;
     ctx.fillStyle = m.kind === 'bad' ? 'rgba(127,29,29,0.92)' : m.kind === 'gold' ? 'rgba(146,64,14,0.92)' : 'rgba(20,83,45,0.92)';
-    roundRect(ctx, (VIEW_W - w) / 2, BOARD_Y + BOARD_H - 52, w, 40, 20);
+    roundRect(ctx, (VIEW_W - w) / 2, BOARD_Y + BOARD_H - 58, w, 46, 23);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(m.text, VIEW_W / 2, BOARD_Y + BOARD_H - 24);
+    ctx.fillText(m.text, VIEW_W / 2, BOARD_Y + BOARD_H - 26);
   }
 
-  // Active powers + blitz clock.
+  // Active powers + blitz clock: only when no message is showing, so the
+  // board never carries two banners at once.
   const labels = activePowerLabels(state.powers, state.now);
-  if (state.mode === 'blitz') labels.unshift(`⏱ ${Math.max(0, Math.ceil(state.timeLeft / 1000))}s`);
-  if (labels.length > 0) {
-    ctx.textAlign = 'left';
-    ctx.font = 'bold 14px system-ui, sans-serif';
+  if (state.mode === 'blitz') labels.unshift(`${Math.max(0, Math.ceil(state.timeLeft / 1000))}s left`);
+  if (labels.length > 0 && !(state.message && state.now < state.message.until)) {
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 20px system-ui, sans-serif';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(labels.join('   ·   '), BOARD_X, BOARD_Y + BOARD_H + 4 > VIEW_H - 4 ? VIEW_H - 8 : BOARD_Y + BOARD_H + 2);
+    ctx.fillText(labels.join('   ·   '), VIEW_W / 2, BOARD_Y + BOARD_H - 26);
   }
 }
 
