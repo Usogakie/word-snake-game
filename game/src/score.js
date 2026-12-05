@@ -1,83 +1,90 @@
-// Scoring, combos and the round timer.
-import { wordBaseValue } from './letters.js';
+// score.js — points, combo, lives, and the run's tallies.
+// Score = word length x 10 x combo multiplier, plus bonuses.
+// Every finished word raises the combo multiplier; one wrong bite resets it.
 
-export const ROUND_SECONDS = 120;
-export const TIME_BONUS_SECONDS = 3;
-export const MIN_WORD_LENGTH = 3;
+export const MAX_LIVES = 3;
+export const WORD_BASE_POINTS = 10;
+export const CHAIN_BONUS = 50;
+export const GOLDEN_BONUS = 40;
 
-/**
- * Points for a word: letter values + length bonus, times the combo multiplier.
- * Length bonus: +2 per letter beyond 3. Combo: x1, x2, x3... capped at x5.
- */
-export function scoreWord(word, comboStreak) {
-  const base = wordBaseValue(word);
-  const lengthBonus = Math.max(0, word.length - MIN_WORD_LENGTH) * 2;
-  const multiplier = Math.min(1 + comboStreak, 5);
-  return { points: (base + lengthBonus) * multiplier, multiplier, base, lengthBonus };
-}
-
-/** A fresh score state. */
+/** A fresh scoreboard for a new run. */
 export function createScore() {
   return {
-    total: 0,
-    comboStreak: 0,
-    bestCombo: 0,
-    wordsFound: [],
-    attempts: 0,
-    hits: 0,
-    lettersSpelled: 0,
+    points: 0,
+    combo: 1,
+    bestCombo: 1,
+    streak: 0,
+    bestStreak: 0,
+    lives: MAX_LIVES,
+    wordsDone: 0,
+    lettersEaten: 0,
+    goldenEaten: 0,
+    venomEaten: 0,
+    chains: 0,
+    longestWord: 0,
+    perfectRealms: 0,
+    flawlessWords: 0,
+    realmsVisited: 0,
   };
 }
 
-/** Record a scored word; returns its point breakdown. */
-export function recordWord(score, word) {
-  const breakdown = scoreWord(word, score.comboStreak);
-  score.total += breakdown.points;
-  score.comboStreak += 1;
-  score.bestCombo = Math.max(score.bestCombo, score.comboStreak);
-  score.wordsFound.push({ word, points: breakdown.points });
-  score.attempts += 1;
-  score.hits += 1;
-  score.lettersSpelled += word.length;
-  return breakdown;
+/** Points for eating one correct letter. Golden letters pay double. */
+export function letterPoints(score, golden) {
+  const base = 5 * score.combo;
+  return golden ? base * 2 + GOLDEN_BONUS : base;
 }
 
-/** Record a failed submit: combo resets. */
-export function recordMiss(score) {
-  score.attempts += 1;
-  score.comboStreak = 0;
+/** Points for finishing a word: length x 10 x combo, plus a chain bonus. */
+export function wordPoints(score, wordLength, chained) {
+  let points = wordLength * WORD_BASE_POINTS * score.combo;
+  if (chained) points += CHAIN_BONUS;
+  return points;
 }
 
-/** Accuracy as a whole percent (0 when nothing attempted). */
-export function accuracy(score) {
-  if (score.attempts === 0) return 0;
-  return Math.round((score.hits / score.attempts) * 100);
+/** Award points for a correct letter; returns the points gained. */
+export function awardLetter(score, golden) {
+  const gained = letterPoints(score, golden);
+  score.points += gained;
+  score.lettersEaten += 1;
+  if (golden) score.goldenEaten += 1;
+  return gained;
 }
 
-/** The longest word found, or null. */
-export function longestWord(score) {
-  if (score.wordsFound.length === 0) return null;
-  return score.wordsFound.reduce((a, b) => (b.word.length > a.word.length ? b : a));
+/** Award points for a finished word and raise the combo. */
+export function awardWord(score, wordLength, chained) {
+  const gained = wordPoints(score, wordLength, chained);
+  score.points += gained;
+  score.wordsDone += 1;
+  score.streak += 1;
+  score.bestStreak = Math.max(score.bestStreak, score.streak);
+  score.combo = Math.min(1 + score.streak, 8);
+  score.bestCombo = Math.max(score.bestCombo, score.combo);
+  score.longestWord = Math.max(score.longestWord, wordLength);
+  if (chained) score.chains += 1;
+  return gained;
 }
 
-/** The highest-scoring word found, or null. */
-export function bestWord(score) {
-  if (score.wordsFound.length === 0) return null;
-  return score.wordsFound.reduce((a, b) => (b.points > a.points ? b : a));
+/** A wrong bite: the combo breaks. Returns true when a life is also lost. */
+export function punishWrong(score, shielded) {
+  score.combo = 1;
+  score.streak = 0;
+  if (shielded) return false;
+  score.lives -= 1;
+  return true;
 }
 
-/** A fresh timer. `seconds` may be overridden (demo mode via ?time=). */
-export function createTimer(seconds = ROUND_SECONDS) {
-  return { remaining: seconds, total: seconds };
+/** A venom bite: combo breaks and a life is lost, unless shielded. */
+export function punishVenom(score, shielded) {
+  score.venomEaten += 1;
+  return punishWrong(score, shielded);
 }
 
-/** Tick the timer down by dt seconds; returns true when it just hit zero. */
-export function tickTimer(timer, dt) {
-  timer.remaining = Math.max(0, timer.remaining - dt);
-  return timer.remaining <= 0;
+/** True when the run is over (no lives left). */
+export function isGameOver(score) {
+  return score.lives <= 0;
 }
 
-/** Add bonus seconds (capped at the round length + 30). */
-export function addTime(timer, seconds) {
-  timer.remaining = Math.min(timer.total + 30, timer.remaining + seconds);
+/** Hearts as a string, for the end screen. */
+export function heartsLeft(score) {
+  return '♥'.repeat(Math.max(0, score.lives)) + '♡'.repeat(Math.max(0, MAX_LIVES - score.lives));
 }

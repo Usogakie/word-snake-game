@@ -1,36 +1,99 @@
-// Letter values (Scrabble-style) and weighted random letter generation.
+// letters.js — the letter tiles scattered across the garden.
+// Four kinds of tile:
+//   next   — the next letter of the target word (glows softly, the one to chase)
+//   decoy  — a wrong letter that only breaks the combo
+//   venom  — a poison letter that looks like the right one but costs a life
+//   golden — a rare second copy of the next letter, worth double points
+// Venom letters are the twist: they sit near the true letter and share its look,
+// so the player must READ the word, not just chase the nearest tile.
 
-/** Scrabble-style point value of one letter. */
-export const LETTER_VALUES = {
-  A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1, J: 8, K: 5, L: 1,
-  M: 3, N: 1, O: 1, P: 3, Q: 10, R: 1, S: 1, T: 1, U: 1, V: 4, W: 4, X: 8,
-  Y: 4, Z: 10,
-};
+import { randomFreeCell, randomEdgeCell, cellKey } from './grid.js';
 
-/** How often each letter appears, roughly matching English text. Vowels are plentiful. */
-export const LETTER_WEIGHTS = {
-  A: 82, B: 15, C: 28, D: 43, E: 127, F: 22, G: 20, H: 61, I: 70, J: 2, K: 8,
-  L: 40, M: 24, N: 67, O: 75, P: 19, Q: 1, R: 60, S: 63, T: 91, U: 28, V: 10,
-  W: 24, X: 2, Y: 20, Z: 1,
-};
+const DECOY_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-const BAG = Object.entries(LETTER_WEIGHTS).flatMap(([letter, weight]) =>
-  Array(weight).fill(letter)
-);
-
-/** One random letter, weighted by English frequency. */
-export function randomLetter() {
-  return BAG[Math.floor(Math.random() * BAG.length)];
+/** A random letter that is not the given one. */
+export function randomOtherLetter(notThis) {
+  let letter = notThis;
+  while (letter === notThis) {
+    letter = DECOY_LETTERS[Math.floor(Math.random() * DECOY_LETTERS.length)];
+  }
+  return letter;
 }
 
-/** Point value of a letter (case-insensitive). */
-export function letterValue(letter) {
-  return LETTER_VALUES[String(letter).toUpperCase()] ?? 1;
+/**
+ * Lay out the tiles for a fresh word.
+ * @param {object} opts
+ * @param {string} opts.word - the target word
+ * @param {number} opts.eaten - letters already eaten (0 at the start of a word)
+ * @param {Set<string>} opts.occupied - cells already taken (snake + tiles)
+ * @param {number} opts.decoys - how many decoy tiles to scatter
+ * @param {number} opts.venom - how many venom tiles to scatter
+ * @returns {Array} the tiles on the board
+ */
+export function spawnWordTiles({ word, eaten, occupied, decoys, venom }) {
+  const tiles = [];
+  const taken = new Set(occupied);
+
+  const place = (tile) => {
+    const cell = randomFreeCell(taken);
+    if (!cell) return null;
+    taken.add(cellKey(cell.x, cell.y));
+    const placed = { ...tile, x: cell.x, y: cell.y };
+    tiles.push(placed);
+    return placed;
+  };
+
+  // The next correct letter, glowing.
+  place({ kind: 'next', letter: word[eaten], glow: true });
+
+  // A golden copy of the next letter, hiding near the edge, worth double.
+  if (Math.random() < 0.45) {
+    const edge = randomEdgeCell(taken);
+    if (edge) {
+      taken.add(cellKey(edge.x, edge.y));
+      tiles.push({ kind: 'golden', letter: word[eaten], x: edge.x, y: edge.y, glow: true });
+    }
+  }
+
+  // Venom: letters that look tempting — the next letter's neighbours in the
+  // alphabet, or the following letter of the word, placed close to the truth.
+  for (let i = 0; i < venom; i++) {
+    const poison = Math.random() < 0.5
+      ? randomOtherLetter(word[eaten])
+      : (word[eaten + 1] ?? randomOtherLetter(word[eaten]));
+    place({ kind: 'venom', letter: poison });
+  }
+
+  // Plain decoys: random wrong letters.
+  for (let i = 0; i < decoys; i++) {
+    place({ kind: 'decoy', letter: randomOtherLetter(word[eaten]) });
+  }
+
+  return tiles;
 }
 
-/** Point value of a whole word, before length bonus and combo. */
-export function wordBaseValue(word) {
-  let total = 0;
-  for (const ch of String(word).toUpperCase()) total += letterValue(ch);
-  return total;
+/** The tile on a cell, if any. */
+export function tileAt(tiles, x, y) {
+  return tiles.find((tile) => tile.x === x && tile.y === y) ?? null;
+}
+
+/** Remove a tile from the board. */
+export function removeTile(tiles, tile) {
+  const i = tiles.indexOf(tile);
+  if (i >= 0) tiles.splice(i, 1);
+}
+
+/** Remove every tile of the given kinds (used when the word changes). */
+export function clearTiles(tiles, kinds) {
+  for (let i = tiles.length - 1; i >= 0; i--) {
+    if (kinds.includes(tiles[i].kind)) tiles.splice(i, 1);
+  }
+}
+
+/** Refresh the board after one correct letter: the old 'next' tile is gone,
+ *  a fresh one appears for the following letter, and decoys reshuffle. */
+export function refreshAfterCorrect(tiles, word, eaten, occupied, decoys, venom) {
+  clearTiles(tiles, ['next', 'decoy', 'venom', 'golden']);
+  const fresh = spawnWordTiles({ word, eaten, occupied, decoys, venom });
+  tiles.push(...fresh);
 }

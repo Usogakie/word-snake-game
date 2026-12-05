@@ -1,35 +1,77 @@
-// Word Serpent dictionary: common English words, 3-7 letters.
-// Written by hand for this game. Lookups use the WORD_SET below.
-export const WORDS = [
-"cat","dog","sun","run","fun","top","hat","bat","rat","mat","sat","fat","car","bar","far","tar","war","sea","tea","bee","see","fee","red","bed","leg","egg","hen","pen","ten","men","web","key","sky","fly","try","cry","dry","my","by","up","us","we","he","she","it","is","an","at","in","on","of","to","go","do","so","no","am","be","or","if","as","ox","ax","elf","elk","elm","owl","fox","box","six","mix","fix","zip","zap","jam","ham","yam","ram","dam","map","cap","tap","nap","gap","lap","sip","tip","lip","dip","hop","mop","pop","cop","hug","bug","rug","jug","mud","bud","cup","pup","bus","gas","has","his","her","its","our","out","owl","cow","pig","hen","ant","bee","ape","eel","emu","yak","rat","bat","owl","jay","cub","kit","pup","fox","elk","owl",
-"apple","banana","orange","grape","lemon","melon","peach","berry","cherry","mango","plum","pear","fig","kiwi","lime","date","olive","bread","butter","cheese","milk","cream","sugar","honey","salt","pepper","rice","pasta","pizza","salad","soup","steak","chicken","turkey","fish","shrimp","cake","cookie","candy","chocolate","coffee","juice","water","soda","beer","wine","tea",
-"house","home","room","door","wall","floor","roof","window","table","chair","bed","lamp","clock","book","pen","paper","phone","computer","screen","mouse","keyboard","car","train","plane","boat","bike","bus","road","bridge","city","town","school","park","store","market","bank","hotel","beach","mountain","river","lake","ocean","forest","desert","island","garden","flower","tree","grass","leaf","stone","rock","sand","snow","rain","wind","cloud","storm","sun","moon","star","sky",
-"happy","sad","angry","calm","brave","smart","kind","funny","silly","proud","shy","bold","fast","slow","big","small","tall","short","long","wide","deep","high","low","hot","cold","warm","cool","soft","hard","rough","smooth","bright","dark","loud","quiet","sweet","sour","bitter","salty","spicy","fresh","clean","dirty","rich","poor","free","busy","easy","hard","good","bad","nice","great","fine","okay","best","worst","first","last","next","more","less","much","many","few","some","any","all","each","every","other","same","new","old","young",
-"love","like","hate","hope","wish","dream","fear","joy","peace","faith","trust","truth","lie","smile","laugh","cry","shout","whisper","talk","speak","listen","hear","see","watch","look","read","write","draw","paint","sing","dance","play","jump","swim","climb","walk","run","sit","stand","sleep","wake","eat","drink","cook","bake","clean","wash","drive","ride","fly","sail","travel","visit","help","give","take","make","build","fix","open","close","start","stop","begin","end","win","lose","try","find","keep","hold","push","pull","turn","move","grow","change",
-"cat","dog","bird","fish","bear","wolf","lion","tiger","horse","sheep","goat","deer","mouse","rabbit","snake","frog","duck","chicken","pig","cow","monkey","elephant","giraffe","zebra","kangaroo","penguin","eagle","shark","whale","dolphin","octopus","crab","lobster","butterfly","spider","ant","bee","ladybug","snail","turtle","lizard","owl","fox","raccoon","squirrel","hamster","parrot","swan","goose","turkey","peacock",
-"red","blue","green","yellow","orange","purple","pink","brown","black","white","gray","gold","silver","violet","indigo","crimson","scarlet","azure","ivory","ebony","coral","magenta","cyan","turquoise","lavender","maroon","olive","teal","beige","peach","mint","rose","ruby","amber","jade","pearl",
-"one","two","three","four","five","six","seven","eight","nine","ten","zero","first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth","hundred","thousand","million","billion","dozen","pair","single","double","triple",
-"jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec","monday","tuesday","wednesday","thursday","friday","saturday","sunday","week","month","year","day","night","morning","evening","afternoon","midnight","noon","today","tomorrow","yesterday","spring","summer","autumn","winter","season","holiday","birthday","christmas","easter","halloween",
-"king","queen","prince","princess","knight","warrior","wizard","witch","dragon","castle","tower","sword","shield","crown","throne","kingdom","empire","village","farm","barn","field","meadow","valley","hill","cliff","cave","volcano","glacier","jungle","savanna","prairie","tundra","oasis","harbor","port","dock","anchor","sail","ship","captain","pirate","treasure","map","compass","lantern","torch","candle","flame","spark","ember","ash","smoke","fire","ice","frost","dew","mist","fog","thunder","lightning","rainbow","comet","meteor","planet","galaxy","cosmos","orbit","rocket","astronaut","alien","robot","machine","engine","wheel","gear","spring","lever","pulley","magnet","battery","circuit","signal","radio","television","camera","photo","picture","frame","mirror","glass","crystal","diamond","emerald","sapphire","topaz","opal","pearl","silk","cotton","wool","leather","denim","velvet","linen","canvas","paper","pencil","eraser","ruler","scissors","glue","tape","stapler","notebook","diary","letter","envelope","stamp","package","gift","balloon","candle","cake","candy","cookie","popcorn","pretzel","muffin","donut","bagel","croissant","waffle","pancake","syrup","jam","jelly","peanut","almond","walnut","cashew","hazelnut","chestnut","coconut","pineapple","strawberry","blueberry","raspberry","blackberry","watermelon","cantaloupe","apricot","nectarine","tangerine","clementine","grapefruit","pomegranate","persimmon","boysenberry",
-"anchor","archer","baker","barber","farmer","singer","dancer","painter","writer","teacher","doctor","nurse","lawyer","pilot","sailor","soldier","guard","chief","mayor","judge","actor","artist","poet","author","editor","driver","baker","butcher","tailor","plumber","carpenter","electrician","mechanic","engineer","scientist","inventor","explorer","hunter","fisher","shepherd","gardener","librarian","student","pupil","friend","family","mother","father","sister","brother","cousin","uncle","aunt","nephew","niece","grandma","grandpa","baby","child","adult","human","person","people","woman","women","man","men","boy","girl","baby","adult","hero","villain","monster","ghost","vampire","zombie","fairy","angel","demon","giant","dwarf","elf","troll","goblin","unicorn","phoenix","griffin","mermaid","centaur","minotaur","sphinx","kraken","hydra","chimera","pegasus","cerberus","medusa","atlas","zeus","hera","apollo","athena","ares","hades","poseidon","artemis","hermes","dionysus","odysseus","achilles","hercules","perseus","theseus","icarus","orpheus","pandora","helen","paris","hector","priam","agamemnon","menelaus","odyssey","iliad","troy","sparta","athens","rome","egypt","greece","persia","babylon","niniveh","jerusalem","nazareth","bethlehem","galilee","jordan","nile","euphrates","tigris","amazon","danube","rhine","thames","seine","volga","yangtze","mississippi","missouri","colorado","columbia","hudson","potomac","ohio","tennessee","arkansas","alabama","georgia","florida","texas","california","oregon","washington","montana","wyoming","nevada","arizona","utah","idaho","kansas","nebraska","iowa","missouri","oklahoma","louisiana","kentucky","virginia","carolina","maryland","delaware","vermont","maine","alaska","hawaii","guam","puerto","rico","mexico","canada","brazil","argentina","chile","peru","colombia","venezuela","ecuador","bolivia","paraguay","uruguay","cuba","jamaica","haiti","bahamas","bermuda","iceland","ireland","scotland","england","wales","france","spain","portugal","italy","germany","austria","switzerland","belgium","holland","denmark","norway","sweden","finland","poland","russia","ukraine","turkey","greece","egypt","morocco","algeria","tunisia","libya","ethiopia","kenya","nigeria","ghana","senegal","angola","zambia","zimbabwe","botswana","namibia","madagascar","mauritius","seychelles","maldives","sri","lanka","india","pakistan","bangladesh","nepal","bhutan","myanmar","thailand","vietnam","cambodia","laos","malaysia","singapore","indonesia","philippines","taiwan","japan","korea","china","mongolia","tibet","kazakhstan","uzbekistan","turkmenistan","kyrgyzstan","tajikistan","afghanistan","iran","iraq","syria","lebanon","jordan","israel","palestine","saudi","arabia","yemen","oman","qatar","bahrain","kuwait","emirates",
-];
+// words.js — picking the next word to spell.
+// Story mode walks the six realms in order. Blitz and Zen draw from all realms.
+// The chain twist lives here: after a word is finished, the next word is chosen
+// so its FIRST letter is the LAST letter of the word just spelled, when one exists.
 
-// Thematic words the snake itself would love.
-WORDS.push(
-  "serpent","snake","slither","spell","word","words","letter","grid","trail","scale","venom",
-  "fang","coil","hiss","crawl","wiggle","wriggle","puzzle","brain","think","guess","clue","riddle",
-  "slink","slide","glide","twist","turn","loop","curl","swirl","spiral","python","cobra","viper",
-  "adder","boa","mamba","rattle","charm","magic","spell","quest","adventure","journey","treasure",
-  "hidden","secret","mystery","enigma","cipher","code","solve","solver","clever","wisdom","genius"
-);
+import { REALMS, realmAt } from './realms.js';
 
-// The playable dictionary: unique, 3-7 letters, lowercased.
-export const WORD_SET = new Set(
-  WORDS.map((w) => w.toLowerCase()).filter((w) => w.length >= 3 && w.length <= 7)
-);
-
-/** True when the word is in the dictionary (3-7 letters). */
-export function isValidWord(word) {
-  return WORD_SET.has(String(word).toLowerCase());
+/** All 120 words flattened, each tagged with its realm. */
+export function allWords() {
+  const out = [];
+  for (const realm of REALMS) {
+    for (const entry of realm.words) out.push({ ...entry, realm: realm.id });
+  }
+  return out;
 }
 
+function randomFrom(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function unusedIn(list, used) {
+  const fresh = list.filter((entry) => !used.has(entry.word));
+  return fresh.length > 0 ? fresh : list;
+}
+
+/**
+ * Pick the next word.
+ * @param {object} opts
+ * @param {number} opts.realmIndex - story realm position (0-5)
+ * @param {string} opts.mode - 'story' | 'blitz' | 'zen'
+ * @param {string|null} opts.chainFrom - last letter of the previous word, or null
+ * @param {Set<string>} opts.used - words already spelled this run
+ * @returns {{word: string, clue: string, realm: string, chained: boolean}}
+ */
+export function pickNextWord({ realmIndex, mode, chainFrom, used }) {
+  let pool;
+  if (mode === 'story') {
+    pool = realmAt(realmIndex).words.map((entry) => ({ ...entry, realm: realmAt(realmIndex).id }));
+  } else {
+    pool = allWords();
+  }
+  pool = unusedIn(pool, used);
+
+  if (chainFrom) {
+    const chained = pool.filter((entry) => entry.word.startsWith(chainFrom));
+    if (chained.length > 0) {
+      const pick = randomFrom(chained);
+      return { ...pick, chained: true };
+    }
+    // No chain in this realm: borrow one from any realm so the chain stays alive.
+    const anywhere = unusedIn(allWords(), used).filter((entry) => entry.word.startsWith(chainFrom));
+    if (anywhere.length > 0) {
+      const pick = randomFrom(anywhere);
+      return { ...pick, chained: true };
+    }
+  }
+  const pick = randomFrom(pool);
+  return { ...pick, chained: false };
+}
+
+/** The letters of a word, as an array of single characters. */
+export function wordLetters(word) {
+  return word.split('');
+}
+
+/** True when the eaten prefix spells the start of the target word. */
+export function eatenSoFar(word, eatenCount) {
+  return word.slice(0, eatenCount);
+}
+
+/** A masked view of the word: eaten letters shown, the rest as blanks. */
+export function wordProgress(word, eatenCount) {
+  return word
+    .split('')
+    .map((letter, i) => (i < eatenCount ? letter : '_'))
+    .join(' ');
+}

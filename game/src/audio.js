@@ -1,48 +1,89 @@
-// Tiny synthesized sound effects via WebAudio. No audio files.
-let audioCtx = null;
-let enabled = true;
+// audio.js — every sound is a small WebAudio tone, generated live.
+// No audio files are loaded, no network is touched: a beep is an oscillator
+// that starts, slides a little, and stops. The garden stays silent until the
+// player first interacts, as browsers require.
 
-/** True when sound is on. */
-export function soundEnabled() {
-  return enabled;
+let ctx = null;
+let muted = false;
+
+/** Create the audio context on the first user gesture. */
+export function ensureAudio() {
+  if (!ctx) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    } catch {
+      ctx = null;
+    }
+  }
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  return ctx;
 }
 
-/** Toggle sound on/off; returns the new state. */
-export function toggleSound() {
-  enabled = !enabled;
-  return enabled;
+/** Mute or unmute every sound. */
+export function setMuted(value) {
+  muted = value;
 }
 
-function ctx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') void audioCtx.resume();
-  return audioCtx;
+/** True when sounds are muted. */
+export function isMuted() {
+  return muted;
 }
 
-/** Play one short beep. */
-export function beep(freq = 440, ms = 90, type = 'sine', gain = 0.12) {
-  if (!enabled) return;
+/** One tone: frequency in Hz, length in seconds, and a wave shape. */
+export function playTone(freq, seconds = 0.12, type = 'sine', volume = 0.12) {
+  if (muted) return;
+  const ac = ensureAudio();
+  if (!ac) return;
   try {
-    const ac = ctx();
     const osc = ac.createOscillator();
-    const g = ac.createGain();
+    const gain = ac.createGain();
     osc.type = type;
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(gain, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + ms / 1000);
-    osc.connect(g).connect(ac.destination);
+    osc.frequency.setValueAtTime(freq, ac.currentTime);
+    gain.gain.setValueAtTime(volume, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + seconds);
+    osc.connect(gain);
+    gain.connect(ac.destination);
     osc.start();
-    osc.stop(ac.currentTime + ms / 1000);
+    osc.stop(ac.currentTime + seconds);
   } catch {
-    // Audio unavailable (headless, no device) — the game plays on silently.
+    // A browser that refuses sound never breaks the game.
   }
 }
 
-export const sfx = {
-  move() { beep(520, 50, 'triangle', 0.06); },
-  bump() { beep(140, 90, 'square', 0.08); },
-  invalid() { beep(180, 160, 'sawtooth', 0.07); beep(140, 180, 'sawtooth', 0.06); },
-  undo() { beep(320, 60, 'sine', 0.07); },
-  score() { beep(660, 90, 'sine', 0.12); setTimeout(() => beep(880, 120, 'sine', 0.12), 90); },
-  end() { beep(523, 120, 'sine', 0.1); setTimeout(() => beep(392, 120, 'sine', 0.1), 130); setTimeout(() => beep(330, 220, 'sine', 0.1), 270); },
-};
+/** Two quick tones, rising: a correct letter. */
+export function playCorrect() {
+  playTone(660, 0.09, 'sine', 0.12);
+  setTimeout(() => playTone(880, 0.12, 'sine', 0.12), 70);
+}
+
+/** A low buzz: a wrong or venom bite. */
+export function playWrong() {
+  playTone(160, 0.22, 'sawtooth', 0.09);
+}
+
+/** A bright arpeggio: a word is complete. */
+export function playWordComplete() {
+  [523, 659, 784, 1047].forEach((freq, i) => {
+    setTimeout(() => playTone(freq, 0.14, 'triangle', 0.13), i * 80);
+  });
+}
+
+/** A shimmering chime: a golden letter. */
+export function playGolden() {
+  [1047, 1319, 1568].forEach((freq, i) => {
+    setTimeout(() => playTone(freq, 0.16, 'sine', 0.12), i * 60);
+  });
+}
+
+/** A soft sparkle: a power-up is eaten. */
+export function playPower() {
+  playTone(784, 0.1, 'triangle', 0.11);
+  setTimeout(() => playTone(1175, 0.16, 'triangle', 0.11), 90);
+}
+
+/** A sad descending pair: the run is over. */
+export function playGameOver() {
+  playTone(392, 0.25, 'triangle', 0.12);
+  setTimeout(() => playTone(262, 0.4, 'triangle', 0.12), 220);
+}

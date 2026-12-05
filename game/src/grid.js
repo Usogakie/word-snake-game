@@ -1,35 +1,62 @@
-// The 7x7 letter board: state, filling and refilling cells.
-import { randomLetter } from './letters.js';
+// grid.js — the garden board: a fixed grid of cells, and the helpers that
+// find free cells for the snake, the letters and the power-ups.
 
-export const GRID_SIZE = 7;
+export const GRID_COLS = 16;
+export const GRID_ROWS = 12;
 
-/** A fresh board: every cell holds one random letter. */
-export function createGrid() {
-  const cells = [];
-  for (let r = 0; r < GRID_SIZE; r++) {
-    for (let c = 0; c < GRID_SIZE; c++) {
-      cells.push({ row: r, col: c, letter: randomLetter() });
+/** A cell key, so sets of occupied cells stay cheap to compare. */
+export function cellKey(x, y) {
+  return `${x},${y}`;
+}
+
+/** True when a cell sits inside the board. */
+export function insideGrid(x, y) {
+  return x >= 0 && x < GRID_COLS && y >= 0 && y < GRID_ROWS;
+}
+
+/** The centre cell, where Sable starts each word. */
+export function centreCell() {
+  return { x: Math.floor(GRID_COLS / 2), y: Math.floor(GRID_ROWS / 2) };
+}
+
+/** All cells not taken by the snake or by a placed tile. */
+export function freeCells(occupied) {
+  const out = [];
+  for (let y = 0; y < GRID_ROWS; y++) {
+    for (let x = 0; x < GRID_COLS; x++) {
+      if (!occupied.has(cellKey(x, y))) out.push({ x, y });
     }
   }
-  return cells;
+  return out;
 }
 
-/** Cell index from row/col. */
-export function cellIndex(row, col) {
-  return row * GRID_SIZE + col;
+/** One random free cell, or null when the board is full. */
+export function randomFreeCell(occupied) {
+  const free = freeCells(occupied);
+  if (free.length === 0) return null;
+  return free[Math.floor(Math.random() * free.length)];
 }
 
-/** True when row/col is on the board. */
-export function inBounds(row, col) {
-  return row >= 0 && row < GRID_SIZE && col >= 0 && col < GRID_SIZE;
-}
-
-/** Give fresh random letters to the cells at the given indexes (with a pop animation flag). */
-export function refillCells(cells, indexes) {
-  const fresh = [];
-  for (const i of indexes) {
-    cells[i].letter = randomLetter();
-    fresh.push(i);
+/** Cells along the board edge — the risky spots where golden letters hide. */
+export function edgeCells(occupied) {
+  const out = [];
+  for (let y = 0; y < GRID_ROWS; y++) {
+    for (let x = 0; x < GRID_COLS; x++) {
+      const onEdge = x === 0 || y === 0 || x === GRID_COLS - 1 || y === GRID_ROWS - 1;
+      if (onEdge && !occupied.has(cellKey(x, y))) out.push({ x, y });
+    }
   }
-  return fresh;
+  return out;
+}
+
+/** A random edge cell, or null when no edge cell is free. */
+export function randomEdgeCell(occupied) {
+  const edges = edgeCells(occupied);
+  if (edges.length === 0) return null;
+  return edges[Math.floor(Math.random() * edges.length)];
+}
+
+/** Manhattan distance between two cells. */
+export function cellDistance(a, b) {
+  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }

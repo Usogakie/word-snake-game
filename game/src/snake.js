@@ -1,57 +1,70 @@
-// The snake: its trail of cells, movement and collision rules.
-import { GRID_SIZE, cellIndex, inBounds } from './grid.js';
+// snake.js — Sable herself: her body, her direction, and how she moves and grows.
+// The head is segments[0]; every tick the head steps one cell and the tail follows,
+// unless she just ate, in which case she grows by one segment instead.
 
-const CENTER = Math.floor(GRID_SIZE / 2);
+import { centreCell, insideGrid } from './grid.js';
 
-/** A new snake: one cell in the middle of the board. */
+/** A fresh Sable, three segments long, heading right from the centre. */
 export function createSnake() {
-  return { trail: [cellIndex(CENTER, CENTER)] };
+  const c = centreCell();
+  return {
+    segments: [
+      { x: c.x, y: c.y },
+      { x: c.x - 1, y: c.y },
+      { x: c.x - 2, y: c.y },
+    ],
+    direction: { x: 1, y: 0 },
+    queuedDirection: { x: 1, y: 0 },
+    growBy: 0,
+  };
 }
 
-/** The head cell index. */
-export function headIndex(snake) {
-  return snake.trail[snake.trail.length - 1];
-}
-
-/** Row/col of the head. */
-export function headPos(snake) {
-  const i = headIndex(snake);
-  return { row: Math.floor(i / GRID_SIZE), col: i % GRID_SIZE };
+/** Queue a turn. Reversing straight back into her own neck is refused. */
+export function steerSnake(snake, dx, dy) {
+  const d = snake.direction;
+  if (dx === -d.x && dy === -d.y) return;
+  if (dx === d.x && dy === d.y) return;
+  snake.queuedDirection = { x: dx, y: dy };
 }
 
 /**
- * Try to move the head by (dRow, dCol).
- * Returns { ok: true } and extends the trail, or { ok: false, reason }
- * when the move hits a wall or the snake's own body (a bump, not death).
+ * Step Sable one cell forward.
+ * @returns {'ok'|'wall'|'self'} — wall when she leaves the board, self when she bites herself.
  */
-export function tryMove(snake, dRow, dCol) {
-  const { row, col } = headPos(snake);
-  const nextRow = row + dRow;
-  const nextCol = col + dCol;
-  if (!inBounds(nextRow, nextCol)) return { ok: false, reason: 'wall' };
-  const next = cellIndex(nextRow, nextCol);
-  if (snake.trail.includes(next)) return { ok: false, reason: 'body' };
-  snake.trail.push(next);
-  return { ok: true, index: next };
+export function stepSnake(snake) {
+  snake.direction = snake.queuedDirection;
+  const head = snake.segments[0];
+  const next = { x: head.x + snake.direction.x, y: head.y + snake.direction.y };
+  if (!insideGrid(next.x, next.y)) return 'wall';
+  const body = snake.growBy > 0 ? snake.segments : snake.segments.slice(0, -1);
+  for (const part of body) {
+    if (part.x === next.x && part.y === next.y) return 'self';
+  }
+  snake.segments.unshift(next);
+  if (snake.growBy > 0) {
+    snake.growBy -= 1;
+  } else {
+    snake.segments.pop();
+  }
+  return 'ok';
 }
 
-/** Drop the last letter of the trail (Backspace). Keeps at least the head. */
-export function undoLetter(snake) {
-  if (snake.trail.length > 1) snake.trail.pop();
-  return snake.trail.length;
+/** Sable grows by one segment on her next step. */
+export function growSnake(snake, amount = 1) {
+  snake.growBy += amount;
 }
 
-/** Clear the trail back to the head cell only (Escape / after a scored word). */
-export function clearTrail(snake) {
-  snake.trail = [headIndex(snake)];
+/** The cell Sable's head is on. */
+export function snakeHead(snake) {
+  return snake.segments[0];
 }
 
-/** The word the trail spells, given the board cells. */
-export function trailWord(snake, cells) {
-  return snake.trail.map((i) => cells[i].letter).join('');
+/** A set of "x,y" keys for every cell Sable occupies. */
+export function snakeCells(snake) {
+  return new Set(snake.segments.map((part) => `${part.x},${part.y}`));
 }
 
-/** True when the cell is part of the trail. */
-export function isOnTrail(snake, index) {
-  return snake.trail.includes(index);
+/** How long Sable is, in segments. */
+export function snakeLength(snake) {
+  return snake.segments.length;
 }
