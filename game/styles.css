@@ -46,7 +46,7 @@ html, body {
 
 .kicker {
   margin: 0;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: 0.18em;
   color: #fde047;
@@ -62,7 +62,7 @@ html, body {
 
 .overlay h1 span {
   display: block;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 600;
   color: #bef264;
   letter-spacing: 0.08em;
@@ -70,14 +70,14 @@ html, body {
 
 .overlay h2 {
   margin: 6px 0 2px;
-  font-size: 20px;
+  font-size: 22px;
   color: #fde047;
 }
 
 .tagline {
   margin: 0;
   max-width: 640px;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.45;
   color: #e2e8f0;
 }
@@ -94,11 +94,72 @@ html, body {
 .howto ol {
   margin: 6px 0 10px;
   padding-left: 22px;
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+.howto ol li::marker {
+  font-size: 26px;
+  font-weight: 900;
+  color: #fde047;
 }
 
 .howto ol b { color: #fde047; }
+
+.controls {
+  margin: 4px 0 10px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.cat-demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 2px 0 12px;
+}
+
+.demo-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.10);
+  border: 2px solid #ffffff;
+  border-radius: 10px;
+}
+
+.demo-tile.done {
+  color: #052e16;
+  background: #4ade80;
+  border-color: #bbf7d0;
+}
+
+.demo-tile.next {
+  color: #1a2e05;
+  background: #a3e635;
+  border-color: #fde047;
+  box-shadow: 0 0 14px rgba(253, 224, 71, 0.8);
+}
+
+.demo-arrow {
+  font-size: 28px;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.demo-caption {
+  margin-left: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fef9c3;
+}
 
 .twists {
   display: flex;
@@ -109,17 +170,17 @@ html, body {
   flex: 1;
   border-radius: 10px;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.4;
 }
 
-.twist b { display: block; margin-bottom: 3px; font-size: 15px; }
+.twist b { display: block; margin-bottom: 3px; font-size: 18px; }
 .twist.venom { background: rgba(76, 29, 149, 0.55); border: 1px solid #a78bfa; }
 .twist.golden { background: rgba(146, 64, 14, 0.55); border: 1px solid #fbbf24; }
 
 .rules {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.45;
   color: #cbd5e1;
 }
@@ -150,7 +211,7 @@ html, body {
 .mode-btn span {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: #3f6212;
 }
@@ -164,7 +225,7 @@ html, body {
 
 .hint {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: #94a3b8;
 }
 
@@ -181,7 +242,7 @@ html, body {
 .words {
   margin: 0;
   max-width: 640px;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #fef9c3;
@@ -193,7 +254,7 @@ html, body {
   gap: 8px;
   justify-content: center;
   max-width: 640px;
-  font-size: 15px;
+  font-size: 19px;
 }
 
 .feat-chip {
